@@ -1,0 +1,17 @@
+{
+  "name": "winter-slotkind",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Fit private questions and shared topics into one office hour. See which single availability change would let another student join.",
+  "homepage": "https://winterlabs.srv1165436.hstgr.cloud/slotkind/",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test projects/slotkind/plan.test.mjs",
+    "start": "python -m http.server 8090 --bind 127.0.0.1 --directory dist",
+    "e2e": "python test/flows.py slotkind"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

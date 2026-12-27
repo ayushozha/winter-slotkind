@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffaf1">
+  <title>Slotkind · Office hours</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="preload" href="assets/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="plus" viewBox="0 0 32 32"><path d="M16 3v26M3 16h26"/></symbol>
+    <symbol id="help" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13"/><path d="M11.7 12a4.45 4.45 0 1 1 7.6 3.15C17.6 16.5 16 16.8 16 19M16 24h.01"/></symbol>
+    <symbol id="pen" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M4 28l2-8L19.5 6.5l6 6L12 26zM21.25 4.75l2-2a2.2 2.2 0 0 1 3.1 0l2.9 2.9a2.2 2.2 0 0 1 0 3.1l-2 2z"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 28"><rect x="4" y="12" width="16" height="13" rx="1"/><path d="M7 12V8a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="export" viewBox="0 0 32 32"><path d="M16 3v18m-8-8 8 8 8-8M4 28h24"/></symbol>
+    <symbol id="return" viewBox="0 0 40 32"><path d="M12 4 4 12l8 8M4 12h22a8 8 0 0 1 0 16h-6"/></symbol>
+    <symbol id="close" viewBox="0 0 32 32"><path d="M6 6l20 20M6 26 26 6"/></symbol>
+    <symbol id="tick" viewBox="0 0 32 32"><path d="m5 17 8 7L27 8"/></symbol>
+  </svg>
+  <header>
+    <div class="inside bar">
+      <div class="logo"><img src="mark.svg" width="50" height="45" alt="">Slotkind</div>
+      <button id="helpBtn" aria-label="How to plan"><span>How to plan</span><svg aria-hidden="true"><use href="#help"/></svg></button>
+      <button id="setupBtn" class="outlined">New hour</button>
+    </div>
+  </header>
+  <main class="inside">
+    <div class="intro">
+      <div>
+        <h1>Office hours</h1>
+        <p id="stats"></p>
+      </div>
+      <button id="addBtn" class="action lime"><svg aria-hidden="true"><use href="#plus"/></svg>Add request</button>
+    </div>
+    <div class="desk">
+      <section class="choices" aria-labelledby="avail">
+        <div class="availHead"><h2 id="avail">Availability</h2><a href="#proposed" id="jump">View plan</a></div>
+        <div id="times" class="matrix" aria-hidden="true"></div>
+        <ul id="requests"></ul>
+        <p id="empty" hidden>Add a topic and the times that work for the first person.</p>
+      </section>
+      <section class="schedule" aria-labelledby="proposed">
+        <div class="scheduleHead">
+          <h2 id="proposed" tabindex="-1">Suggested plan</h2>
+          <span id="period" title="Local time"></span>
+        </div>
+        <ol id="plan"></ol>
+        <div id="waiting" hidden>
+          <h3 id="waitTitle">Waiting</h3>
+          <p id="waitText"></p>
+          <button id="reviewBtn" class="outlined">Review change</button>
+        </div>
+      </section>
+    </div>
+    <footer>
+      <button id="saveBtn" class="action deep">Save plan<svg aria-hidden="true"><use href="#export"/></svg></button>
+      <div role="status" id="status"></div>
+      <button id="undoBtn" aria-label="Undo last change" title="Undo last change"><svg aria-hidden="true"><use href="#return"/></svg></button>
+    </footer>
+  </main>
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <div class="cap"><h2 id="guideTitle">How to plan</h2><button data-close aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+    <p>This sample hour starts with six numbered requests. Toggle a square to change who can come at that time. Use the pencil to edit a topic or reserve a private session.</p>
+    <p>Each slot lasts 15 minutes. Only matching topics can share a slot. The lock means one person gets the slot alone. The plan fits as many requests as possible, then favors earlier requests, fewer sessions and earlier times.</p>
+    <p>Try clearing 2:15 for #106 in the sample. Review the suggested change and confirm only after the person agrees. Slotkind never contacts anyone.</p>
+    <p>Use numbers instead of names and avoid sensitive topics. Changes stay in this tab until reload. Save plan downloads a text schedule.</p>
+    <button id="restoreBtn" class="outlined">Load sample hour</button>
+  </dialog>
+  <dialog id="hour" aria-labelledby="hourTitle">
+    <form id="settings">
+      <div class="cap"><h2 id="hourTitle">New hour</h2><button type="button" data-close aria-label="Cancel"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+      <p>Choose the first local time. The next three slots follow it at 15-minute intervals.</p>
+      <div class="fields">
+        <label>Start time<input id="begin" type="time" required step="900"></label>
+        <label>Group size<select id="seats"><option value="1">1 seat</option><option value="2">2 seats</option><option value="3">3 seats</option></select></label>
+      </div>
+      <label class="row"><input type="checkbox" id="keep">Keep requests and move their checkboxes to the new hour</label>
+      <p id="settingsError" role="alert"></p>
+      <button type="submit" id="start" class="action deep">Start hour</button>
+    </form>
+  </dialog>
+  <dialog id="person" aria-labelledby="personTitle">
+    <form id="editor">
+      <div class="cap"><h2 id="personTitle">Add request</h2><button type="button" data-close aria-label="Cancel"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+      <label>Topic<input id="topic" type="text" list="topics" maxlength="24" autocomplete="off" placeholder="Binary trees" required></label>
+      <datalist id="topics"></datalist>
+      <p class="small">Use the same spelling to group a topic. Leave names and sensitive details out.</p>
+      <fieldset>
+        <legend>Available times</legend>
+        <div id="editorTimes"></div>
+      </fieldset>
+      <label class="row"><input type="checkbox" id="solo">Private session for one person</label>
+      <p id="editorError" role="alert"></p>
+      <div class="buttons">
+        <button class="action deep" type="submit" id="submitBtn">Add request</button>
+        <button id="removeBtn" type="button">Remove</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="review" aria-labelledby="askTitle">
+    <div class="cap"><h2 id="askTitle">One time to check</h2><button data-close aria-label="Cancel"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+    <p id="question"></p>
+    <p id="effect"></p>
+    <p>Confirm the time with this person first. This only edits the local plan.</p>
+    <div class="buttons">
+      <button id="confirmBtn" class="action deep">Time confirmed</button>
+      <button data-close>Go back</button>
+    </div>
+  </dialog>
+  <dialog id="save" aria-labelledby="saveTitle">
+    <div class="cap"><h2 id="saveTitle">Save plan</h2><button data-close aria-label="Cancel"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+    <pre id="output" tabindex="0" aria-label="Plain text schedule"></pre>
+    <label class="row"><input id="include" type="checkbox">Include group topics</label>
+    <p class="small">Private topics always stay off the download. This saves a text file on your device.</p>
+    <button id="downloadBtn" class="action deep">Download text<svg aria-hidden="true"><use href="#export"/></svg></button>
+  </dialog>
+</body>
+</html>
